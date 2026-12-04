@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FinSight AI, Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.fs{
+--background:oklch(0.9850 0 0);--foreground:oklch(0.1200 0 0);
+--card:oklch(1 0 0);--card-foreground:oklch(0.1200 0 0);
+--popover:oklch(1 0 0);--popover-foreground:oklch(0.1200 0 0);
+--primary:oklch(0.2050 0 0);--primary-foreground:oklch(0.8800 0.0055 16.2560);
+--secondary:oklch(0.9500 0 0);--secondary-foreground:oklch(0.2050 0 0);
+--muted:oklch(0.9500 0 0);--muted-foreground:oklch(0.5560 0 0);
+--accent:oklch(0.9500 0 0);--accent-foreground:oklch(0.2050 0 0);
+--destructive:oklch(0.5770 0.2450 27.3250);--destructive-foreground:oklch(0.12 0 0);
+--border:oklch(0.9000 0 0);--input:oklch(0.9200 0 0);--ring:oklch(0.8000 0 0);
+--chart-1:oklch(0.6460 0.2220 41.1160);--chart-2:oklch(0.6000 0.1180 184.7040);--chart-3:oklch(0.3980 0.0700 227.3920);
+--chart-4:oklch(0.8280 0.1890 84.4290);--chart-5:oklch(0.7690 0.1880 70.0800);
+--sidebar:oklch(0.9850 0 0);--sidebar-foreground:oklch(0.1200 0 0);
+--sidebar-primary:oklch(0.2050 0 0);--sidebar-primary-foreground:oklch(0.9850 0 0);
+--sidebar-accent:oklch(0.9500 0 0);--sidebar-accent-foreground:oklch(0.2050 0 0);
+--sidebar-border:oklch(0.9220 0 0);--sidebar-ring:oklch(0.8000 0 0);
+--font-sans:Geist,ui-sans-serif,sans-serif,system-ui;--font-mono:'Geist Mono',ui-monospace,monospace;
+--radius:0.65rem;--radius-sm:calc(var(--radius) - 4px);--radius-md:calc(var(--radius) - 2px);--radius-lg:var(--radius);--radius-xl:calc(var(--radius) + 4px);
+--shadow-sm:0px 4px 10px 0px rgb(0 0 0 / 0.10),0px 1px 2px -1px rgb(0 0 0 / 0.10);
+--shadow-md:0px 4px 10px 0px rgb(0 0 0 / 0.10),0px 2px 4px -1px rgb(0 0 0 / 0.10);
+--shadow-xl:0px 4px 10px 0px rgb(0 0 0 / 0.10),0px 8px 10px -1px rgb(0 0 0 / 0.10);
+--tracking-normal:-0.01em;
+--success:oklch(0.5110 0.0960 186.3910);--success-bg:color-mix(in oklch,var(--chart-2) 13%,transparent);
+--warning:oklch(0.5550 0.1630 48.9980);--warning-bg:color-mix(in oklch,var(--chart-5) 16%,transparent);
+--risk-up:oklch(0.5530 0.1950 38.4020);--risk-up-bg:color-mix(in oklch,var(--chart-1) 12%,transparent);
+--danger-bg:color-mix(in oklch,var(--destructive) 10%,transparent);
+--on-primary-muted:color-mix(in oklch,var(--primary-foreground) 74%,transparent);
+--brand:oklch(0.5300 0.1900 262);--brand-foreground:oklch(0.9850 0.0040 262);--brand-ink:oklch(0.4400 0.1700 262);
+--brand-soft:color-mix(in oklch,var(--brand) 9%,var(--card));--brand-line:color-mix(in oklch,var(--brand) 24%,var(--card));
+--on-brand-muted:color-mix(in oklch,var(--brand-foreground) 80%,transparent);
+--shadow-card:0 1px 2px oklch(0.35 0.06 262 / 0.06),0 8px 24px -10px oklch(0.35 0.08 262 / 0.16);
+background:var(--background);color:var(--foreground);font-family:var(--font-sans);letter-spacing:var(--tracking-normal);min-height:100vh}
+.fs.dark{
+--background:oklch(0.1000 0 0);--foreground:oklch(0.9900 0 0);
+--card:oklch(0.1600 0 0);--card-foreground:oklch(0.9900 0 0);
+--popover:oklch(0.1600 0 0);--popover-foreground:oklch(0.9900 0 0);
+--primary:oklch(0.9900 0 0);--primary-foreground:oklch(0.1600 0 0);
+--secondary:oklch(0.2500 0 0);--secondary-foreground:oklch(0.9900 0 0);
+--muted:oklch(0.2500 0 0);--muted-foreground:oklch(0.7080 0 0);
+--accent:oklch(0.2500 0 0);--accent-foreground:oklch(0.9900 0 0);
+--destructive:oklch(0.7040 0.1910 22.2160);--destructive-foreground:oklch(0.9900 0 0);
+--border:oklch(0.3092 0 0);--input:oklch(0.3092 0 0);--ring:oklch(0.5560 0 0);
+--chart-1:oklch(0.4880 0.2430 264.3760);--chart-2:oklch(0.6960 0.1700 162.4800);--chart-3:oklch(0.7690 0.1880 70.0800);
+--chart-4:oklch(0.6270 0.2650 303.9000);--chart-5:oklch(0.5560 0 0);
+--sidebar:oklch(0.1000 0 0);--sidebar-foreground:oklch(0.9900 0 0);
+--sidebar-primary:oklch(0.9900 0 0);--sidebar-primary-foreground:oklch(0.1600 0 0);
+--sidebar-accent:oklch(0.2500 0 0);--sidebar-accent-foreground:oklch(0.9900 0 0);
+--sidebar-border:oklch(0.3092 0 0);--sidebar-ring:oklch(0.5560 0 0);
+--shadow-sm:0px 10px 20px 0px rgb(0 0 0 / 0.50),0px 1px 2px -1px rgb(0 0 0 / 0.50);
+--shadow-md:0px 10px 20px 0px rgb(0 0 0 / 0.50),0px 2px 4px -1px rgb(0 0 0 / 0.50);
+--shadow-xl:0px 10px 20px 0px rgb(0 0 0 / 0.50),0px 8px 10px -1px rgb(0 0 0 / 0.50);
+--success:oklch(0.7960 0.1300 170.0000);
+--brand:oklch(0.7000 0.1500 262);--brand-foreground:oklch(0.1600 0.0200 262);--brand-ink:oklch(0.8100 0.1100 262);
+--brand-soft:color-mix(in oklch,var(--brand) 16%,var(--card));--brand-line:color-mix(in oklch,var(--brand) 30%,var(--card));
+--shadow-card:0 1px 2px rgb(0 0 0 / 0.45),0 10px 28px -12px rgb(0 0 0 / 0.7);--warning:oklch(0.8280 0.1890 84.4290);--risk-up:oklch(0.7500 0.1600 50.0000);
+}
+.fs *{box-sizing:border-box;border-color:var(--border)}
+.fs h1,.fs h2,.fs h3{font-family:var(--font-sans);letter-spacing:-0.035em}
+.fs a{color:var(--brand-ink)}.fs a:hover{color:var(--brand)}
+.fs .nav a:hover{background:var(--brand-soft)}
+.fs summary{cursor:pointer}
+.fs button,.fs input,.fs select{font-family:inherit}
+.fs input::placeholder{color:var(--muted-foreground)}
+.fs input,.fs select{color-scheme:light}.fs.dark input,.fs.dark select{color-scheme:dark}
+
+.fs{font-variant-numeric:tabular-nums}
+.fs h1,.fs h2,.fs h3{text-wrap:balance}.fs p{text-wrap:pretty}
+.fs .btn{transition:transform .22s cubic-bezier(.16,1,.3,1),background-color .2s,box-shadow .22s}
+.fs .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px -8px color-mix(in oklch,var(--brand) 60%,transparent)}
+.fs .btn:active,.fs button:active{transform:scale(.98)}
+.fs button{transition:transform .18s cubic-bezier(.16,1,.3,1),background-color .2s}
+.fs a:focus-visible,.fs button:focus-visible,.fs input:focus-visible,.fs select:focus-visible,.fs summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.fs .skip{position:absolute;left:-9999px;top:12px;z-index:10;background:var(--brand);color:var(--brand-foreground);padding:10px 14px;border-radius:var(--radius-md);font-weight:600}
+.fs .skip:focus{left:12px}
+.fs html,.fs{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){.fs .btn,.fs button{transition:none}.fs .btn:hover{transform:none}}
+
+</style>
+</helmet>
+<div class="{{themeClass}}">
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--card)"><section style="flex: 1 1 480px; min-width: 0; background: var(--brand); color: var(--on-brand-muted); padding: clamp(32px, 5vw, 64px); display: flex; flex-direction: column; gap: 32px; justify-content: space-between"><a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--brand-foreground)"><span style="display: inline-flex; width: 34px; height: 34px; border-radius: var(--radius-lg); background: var(--brand); align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--brand-foreground)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 3 3 7-7"></path><path d="M15 8h4v4"></path></svg></span><span style="font-family: var(--font-sans); font-weight: 800; font-size: 20px">FinSight AI</span></a><div style="display: flex; flex-direction: column; gap: 18px; max-width: 520px"><h1 style="margin: 0; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.12; font-weight: 800; color: var(--brand-foreground)">Smarter financial insights. Stronger SMEs.</h1><p style="margin: 0; font-size: 17px; line-height: 1.6; color: var(--on-brand-muted)">AI-powered financial risk assessment designed for small and medium businesses.</p><svg viewBox="0 0 360 220" width="100%" style="max-width: 420px" aria-hidden="true"><rect style="fill: color-mix(in oklch, var(--brand-foreground) 8%, transparent)" x="0" y="0" width="360" height="220" rx="18"></rect><rect style="fill: color-mix(in oklch, var(--brand-foreground) 14%, transparent)" x="24" y="24" width="150" height="80" rx="12"></rect><path style="stroke: var(--brand-foreground)" d="M40 88 L70 70 L95 78 L125 50 L158 58" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path><rect style="fill: color-mix(in oklch, var(--brand-foreground) 14%, transparent)" x="190" y="24" width="146" height="80" rx="12"></rect><path style="stroke: color-mix(in oklch, var(--brand-foreground) 28%, transparent)" d="M222 88 A40 40 0 0 1 302 88" fill="none" stroke-width="10" stroke-linecap="round"></path><path style="stroke: var(--chart-5)" d="M222 88 A40 40 0 0 1 262 48" fill="none" stroke-width="10" stroke-linecap="round"></path><rect style="fill: color-mix(in oklch, var(--brand-foreground) 14%, transparent)" x="24" y="120" width="312" height="76" rx="12"></rect><rect style="fill: var(--brand)" x="44" y="164" width="26" height="18" rx="4"></rect><rect style="fill: var(--brand)" x="84" y="152" width="26" height="30" rx="4"></rect><rect style="fill: var(--brand)" x="124" y="144" width="26" height="38" rx="4"></rect><rect style="fill: var(--brand-foreground)" x="164" y="136" width="26" height="46" rx="4"></rect><rect style="fill: color-mix(in oklch, var(--brand-foreground) 28%, transparent)" x="214" y="140" width="100" height="10" rx="5"></rect><rect style="fill: color-mix(in oklch, var(--brand-foreground) 28%, transparent)" x="214" y="160" width="70" height="10" rx="5"></rect></svg></div><p style="margin: 0; font-size: 13px; color: var(--on-brand-muted); display: flex; align-items: center; gap: 8px"><svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" style="flex-shrink: 0"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"></path></svg>Your financial data is encrypted and used only for financial analysis.</p></section><section style="flex: 1 1 440px; min-width: 0; display: flex; align-items: center; justify-content: center; padding: clamp(32px, 5vw, 64px) 20px"><form style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px"><div><h2 style="margin: 0 0 6px; font-size: 30px; font-weight: 800; color: var(--foreground)">Welcome back</h2><p style="margin: 0; font-size: 15px; color: var(--muted-foreground)">Sign in to see your business&#39;s financial health.</p></div><label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; color: var(--foreground)">Email<input type="email" placeholder="you@business.com" autocomplete="email" style="height: 48px; border: 1px solid var(--input); border-radius: var(--radius-lg); padding: 0 14px; font-size: 15px; color: var(--foreground); background: var(--card); outline-color: var(--brand)"></label><label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; color: var(--foreground)">Password<input type="password" placeholder="Enter your password" autocomplete="current-password" style="height: 48px; border: 1px solid var(--input); border-radius: var(--radius-lg); padding: 0 14px; font-size: 15px; color: var(--foreground); background: var(--card); outline-color: var(--brand)"></label><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px"><label style="display: flex; align-items: center; gap: 8px; color: var(--foreground)"><input type="checkbox" style="width: 18px; height: 18px; accent-color: var(--brand)">Remember me</label><button type="button" style="border: 0; background: none; padding: 0; font-weight: 600; color: var(--brand-ink); font-size: 14px">Forgot password?</button></div><a href="Dashboard.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: var(--radius-lg); background: var(--brand); color: var(--brand-foreground); font-weight: 600; font-size: 15px; text-decoration: none">Sign in</a><div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted-foreground)"><span style="flex: 1; height: 1px; background: var(--border)"></span>or<span style="flex: 1; height: 1px; background: var(--border)"></span></div><button type="button" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 48px; border-radius: var(--radius-lg); border: 1px solid var(--input); background: var(--card); color: var(--foreground); font-weight: 600; font-size: 15px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"></path><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"></path><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"></path></svg>Continue with Google</button><p style="margin: 0; text-align: center; font-size: 14px; color: var(--muted-foreground)">New to FinSight AI? <a href="Profile.dc.html" style="font-weight: 600; color: var(--brand-ink); text-decoration: none">Create an account</a></p></form></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark": {"editor": "boolean", "default": false, "section": "Theme"}, "$preview": {"width": 1440, "height": 900}}'>
+class Component extends DCLogic {
+renderVals() {
+return { themeClass: this.props.dark ? 'fs dark' : 'fs' };
+}
+}
+</script>
+</body>
+</html>
