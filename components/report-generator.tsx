@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Checkbox, Label, Select } from "@/components/ui/form";
 import type { ReportSection } from "@/lib/types";
+import { useHydrated } from "@/lib/useHydrated";
 
 const SECTIONS: { key: ReportSection; label: string; hint: string }[] = [
   { key: "summary", label: "Score summary", hint: "Score, band, confidence and overview" },
@@ -19,6 +20,7 @@ const SECTIONS: { key: ReportSection; label: string; hint: string }[] = [
 
 export function ReportGenerator() {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [sections, setSections] = useState<ReportSection[]>(SECTIONS.map((s) => s.key));
   const [format, setFormat] = useState<"pdf" | "xlsx">("pdf");
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +85,7 @@ export function ReportGenerator() {
         </div>
       </div>
       {error ? <p role="alert" className="mt-3 text-sm font-medium text-destructive">{error}</p> : null}
-      <Button className="mt-5" onClick={() => generate.mutate()} disabled={generate.isPending || sections.length === 0}>
+      <Button className="mt-5" onClick={() => generate.mutate()} disabled={!hydrated || generate.isPending || sections.length === 0}>
         <FileArrowDownIcon size={17} aria-hidden="true" />
         {generate.isPending ? "Generating..." : "Generate report"}
       </Button>

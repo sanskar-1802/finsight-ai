@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/useHydrated";
 
 /** Runs POST /api/assessments on the latest record, then goes to the result. */
 export function RunAssessmentButton({
@@ -21,6 +22,7 @@ export function RunAssessmentButton({
   className?: string;
 }) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const run = useMutation({
     mutationFn: async () => {
@@ -39,7 +41,7 @@ export function RunAssessmentButton({
 
   return (
     <div className={className}>
-      <Button variant={variant} className="w-full" onClick={() => run.mutate()} disabled={run.isPending} aria-busy={run.isPending}>
+      <Button variant={variant} className="w-full" onClick={() => run.mutate()} disabled={!hydrated || run.isPending} aria-busy={run.isPending}>
         {icon ?? <ArrowClockwiseIcon size={17} aria-hidden="true" className={run.isPending ? "animate-spin" : undefined} />}
         {run.isPending ? "Scoring your numbers..." : label}
       </Button>

@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Tag, type TagTone } from "@/components/ui/tag";
 import type { Impact, Recommendation } from "@/lib/types";
+import { useHydrated } from "@/lib/useHydrated";
 import { cn } from "@/lib/utils";
 
 const IMPACT_TONE: Record<Impact, TagTone> = { High: "risk-up", Medium: "warning", Low: "neutral" };
 
 export function RecommendationList({ initial, score }: { initial: Recommendation[]; score: number }) {
+  const hydrated = useHydrated();
   const [items, setItems] = useState(initial);
   const [error, setError] = useState<string | null>(null);
 
@@ -124,6 +126,7 @@ export function RecommendationList({ initial, score }: { initial: Recommendation
                   <Button
                     variant={completed ? "secondary" : "outline"}
                     onClick={() => toggle.mutate(r)}
+                    disabled={!hydrated}
                     aria-pressed={completed}
                     className="w-full sm:w-auto"
                   >
