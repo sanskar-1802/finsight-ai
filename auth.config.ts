@@ -18,7 +18,7 @@ export const APP_PREFIXES = [
   "/settings",
 ];
 
-const PUBLIC_API = ["/api/auth"];
+const PUBLIC_API = ["/api/auth", "/api/health"];
 
 export const authConfig = {
   pages: { signIn: "/login" },
