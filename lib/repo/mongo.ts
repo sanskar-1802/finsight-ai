@@ -93,6 +93,16 @@ export const mongoRepo: Repo = {
     await UserModel.deleteOne({ _id: userId });
   },
 
+  async listStaleDemoUsers(createdBefore, limit) {
+    await connectDb();
+    const docs = await UserModel.find({ provider: "demo", createdAt: { $lt: new Date(createdBefore) } })
+      .sort({ createdAt: 1 })
+      .limit(limit)
+      .select({ _id: 1 })
+      .lean<Doc[]>();
+    return docs.map((d) => String(d._id));
+  },
+
   async getProfileByUser(userId) {
     if (!ok(userId)) return null;
     await connectDb();

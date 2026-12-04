@@ -233,8 +233,9 @@ export function SettingsView({
             Permanently deletes your account, business profile, figures, assessments, documents and reports. This cannot be undone.
           </p>
           {isDemo ? (
-            <p className="mt-3 text-sm text-muted-foreground">The demo account cannot be deleted. It resets when the server restarts.</p>
-          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">This is your own copy of the demo company. It is removed automatically after 24 hours.</p>
+          ) : null}
+          {(
             <div className="mt-4 flex flex-wrap items-end gap-2.5">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="confirm-delete">Type DELETE to confirm</Label>

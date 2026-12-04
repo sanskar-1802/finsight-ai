@@ -58,7 +58,7 @@ export const memoryRepo: Repo = {
     return u ? clone(u) : null;
   },
   async createUser(data) {
-    const user: User = { ...clone(data), email: data.email.toLowerCase(), id: data.provider === "demo" ? "demo" : id(), createdAt: now() };
+    const user: User = { ...clone(data), email: data.email.toLowerCase(), id: id(), createdAt: now() };
     store().users.push(user);
     return clone(user);
   },
@@ -78,6 +78,14 @@ export const memoryRepo: Repo = {
     s.recommendations = s.recommendations.filter((r) => !smeIds.has(r.smeId));
     s.documents = s.documents.filter((r) => !smeIds.has(r.smeId));
     s.reports = s.reports.filter((r) => !smeIds.has(r.smeId));
+  },
+
+  async listStaleDemoUsers(createdBefore, limit) {
+    return store()
+      .users.filter((u) => u.provider === "demo" && u.createdAt < createdBefore)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(0, limit)
+      .map((u) => u.id);
   },
 
   async getProfileByUser(userId) {

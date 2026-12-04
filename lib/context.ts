@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { DEMO_USER_ID, getRepo, type Repo } from "@/lib/repo";
+import { getRepo, type Repo } from "@/lib/repo";
 import { DEFAULT_PREFERENCES, type SmeProfile, type User } from "@/lib/types";
 
 export interface AppContext {
@@ -25,7 +25,7 @@ async function load(): Promise<AppContext | null> {
     user: { ...user, preferences: { ...DEFAULT_PREFERENCES, ...user.preferences } },
     repo,
     profile,
-    isDemo: userId === DEMO_USER_ID,
+    isDemo: user.provider === "demo",
   };
 }
 

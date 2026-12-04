@@ -4,12 +4,17 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { authConfig } from "@/auth.config";
 import { features } from "@/lib/env";
-import { DEMO_USER_ID, ensureDemoSeeded, getAccountRepo } from "@/lib/repo";
+import { createDemoAccount, getAccountRepo } from "@/lib/repo";
 import { DEFAULT_PREFERENCES } from "@/lib/types";
 import { signInSchema } from "@/lib/validations/schemas";
 
 class InvalidLogin extends CredentialsSignin {
   code = "invalid_login";
+}
+
+/** The database could not be reached. Shown as an outage, not as a wrong password. */
+class ServiceUnavailable extends CredentialsSignin {
+  code = "service_unavailable";
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -26,13 +31,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: { email: {}, password: {}, demo: {} },
       async authorize(raw) {
         if (raw?.demo === "1") {
-          await ensureDemoSeeded();
-          return { id: DEMO_USER_ID, name: "ABC Enterprises", email: null };
+          try {
+            const demo = await createDemoAccount();
+            return { id: demo.id, name: demo.name, email: null };
+          } catch (error) {
+            console.error("[auth] demo setup failed:", (error as Error).message);
+            throw new ServiceUnavailable();
+          }
         }
         const parsed = signInSchema.safeParse(raw);
         if (!parsed.success) throw new InvalidLogin();
-        const repo = await getAccountRepo();
-        const user = await repo.findUserByEmail(parsed.data.email);
+        let user;
+        try {
+          user = await (await getAccountRepo()).findUserByEmail(parsed.data.email);
+        } catch (error) {
+          console.error("[auth] user lookup failed:", (error as Error).message);
+          throw new ServiceUnavailable();
+        }
         if (!user?.passwordHash) throw new InvalidLogin();
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!valid) throw new InvalidLogin();

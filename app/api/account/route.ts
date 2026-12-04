@@ -42,7 +42,6 @@ export const GET = withContext(async (ctx) => {
 export const DELETE = withContext(async (ctx, req) => {
   const body = (await req.json().catch(() => null)) as { confirm?: string } | null;
   if (body?.confirm !== "DELETE") return jsonError(422, "Type DELETE to confirm");
-  if (ctx.isDemo) return jsonError(403, "The demo account cannot be deleted. It resets when the server restarts.");
   await ctx.repo.deleteUserAndData(ctx.userId);
   return Response.json({ deleted: true });
 });

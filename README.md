@@ -22,7 +22,7 @@ Only `AUTH_SECRET` is required. Without any other keys the whole app still works
 | `CLOUDINARY_URL` | Uploaded files are read, then discarded instead of stored. |
 | `AUTH_GOOGLE_ID` / `SECRET` | Only email and password sign-in is shown. |
 
-**Demo company.** "See sample dashboard" on the landing page (or "Explore the demo company" on sign-in) opens ABC Enterprises: score 42, Moderate, with a year of history (53, 49, 45, 42). It is always held in memory and labelled "Demo data".
+**Demo company.** "See sample dashboard" on the landing page (or "Explore the demo company" on sign-in) opens ABC Enterprises: score 42, Moderate, with a year of history (53, 49, 45, 42). Each visitor gets a private copy, stored like any other account and removed after 24 hours. It is labelled "Demo data".
 
 **Sample upload.** `public/samples/abc-enterprises-statement.xlsx` (downloadable from the Upload page) contains the demo figures with the interest rate mistyped as 115, to show the review step flagging it. Regenerate with `npm run sample:xlsx`.
 

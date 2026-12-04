@@ -16,14 +16,21 @@ export default async function LoginPage({
   const session = await auth();
   if (session?.user?.id) {
     // Only skip the form when the account still exists (the in-memory store can reset).
-    const repo = await getRepo(session.user.id);
-    if (await repo.getUser(session.user.id)) redirect("/dashboard");
+    let exists = false;
+    try {
+      exists = Boolean(await (await getRepo(session.user.id)).getUser(session.user.id));
+    } catch {
+      // Database unreachable: show the form rather than crash.
+    }
+    if (exists) redirect("/dashboard");
   }
   const notice = expired
     ? "Your session ended. Please sign in again."
-    : error
-      ? "That sign-in did not work. Please try again."
-      : undefined;
+    : error === "unavailable"
+      ? "We can't reach the database right now, so the demo could not open. Please try again in a minute."
+      : error
+        ? "That sign-in did not work. Please try again."
+        : undefined;
   const safe = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : undefined;
   return <LoginForm google={features.googleSignIn} callbackUrl={safe} notice={notice} />;
 }

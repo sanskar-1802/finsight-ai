@@ -24,6 +24,8 @@ export interface Repo {
   updateUser(id: string, patch: Partial<Pick<User, "name" | "image" | "preferences">>): Promise<User | null>;
   /** Removes the user and every document that belongs to their SME. */
   deleteUserAndData(userId: string): Promise<void>;
+  /** Ids of demo accounts created before the given time, oldest first, at most `limit`. */
+  listStaleDemoUsers(createdBefore: string, limit: number): Promise<string[]>;
 
   getProfileByUser(userId: string): Promise<SmeProfile | null>;
   upsertProfile(userId: string, data: ProfileInput): Promise<SmeProfile>;

@@ -1,74 +1,74 @@
 import { features } from "@/lib/env";
 import { DEMO_HISTORY, DEMO_PROFILE } from "@/lib/data/demoHistory";
 import { runAssessment } from "@/lib/services/assessment.service";
-import { DEFAULT_PREFERENCES } from "@/lib/types";
+import { DEFAULT_PREFERENCES, type User } from "@/lib/types";
 import { memoryRepo } from "./memory";
 import type { Repo } from "./types";
 
 export type { Repo } from "./types";
 
-export const DEMO_USER_ID = "demo";
-export const DEMO_EMAIL = "demo@finsight.example";
+/** Demo copies older than this are removed the next time someone opens the demo. */
+export const DEMO_TTL_MS = 24 * 60 * 60 * 1000;
 
-/** Repo for looking up accounts at sign-in. */
+/** MongoDB when MONGODB_URI is set, otherwise the in-memory store. */
 export async function getAccountRepo(): Promise<Repo> {
   if (!features.database) return memoryRepo;
   return (await import("./mongo")).mongoRepo;
 }
 
-/**
- * Repo for a signed-in user. The demo account always lives in memory, so the
- * demo works and resets cleanly whether or not a database is configured.
- */
-export async function getRepo(userId: string): Promise<Repo> {
-  if (userId === DEMO_USER_ID) {
-    await ensureDemoSeeded();
-    return memoryRepo;
-  }
+/** Repo for a signed-in user. Demo accounts live in the same store as everyone else. */
+export async function getRepo(_userId: string): Promise<Repo> {
   return getAccountRepo();
 }
 
-const g = globalThis as unknown as { __finsightDemoSeed?: Promise<void> };
-
-/** Seed ABC Enterprises once per server instance. Text comes from templates, never the LLM. */
-export function ensureDemoSeeded(): Promise<void> {
-  g.__finsightDemoSeed ??= (async () => {
-    if (await memoryRepo.getUser(DEMO_USER_ID)) return;
-    await memoryRepo.createUser({
-      name: "ABC Enterprises",
-      email: DEMO_EMAIL,
-      provider: "demo",
-      preferences: DEFAULT_PREFERENCES,
-    });
-    let profile = await memoryRepo.upsertProfile(DEMO_USER_ID, DEMO_PROFILE);
-    for (const h of DEMO_HISTORY) {
-      const { assessedOn, yearsInOperation, ...data } = h;
-      const record = await memoryRepo.createRecord(profile.id, data);
-      // Years in operation grew over the year; score each quarter with its own age.
-      profile = { ...profile, yearsInOperation };
-      const { assessment } = await runAssessment(memoryRepo, profile, record, DEFAULT_PREFERENCES, {
-        useLlm: false,
-        createdAt: assessedOn,
-      });
-      await memoryRepo.createReport({
-        smeId: profile.id,
-        assessmentId: assessment.id,
-        score: assessment.riskScore,
-        category: assessment.category,
-        format: "pdf",
-        sections: ["summary", "factors", "recommendations", "metrics", "trends"],
-        fileUrl: null,
-        generatedAt: assessedOn,
-      });
-    }
-  })().catch((error) => {
-    g.__finsightDemoSeed = undefined;
-    throw error;
-  });
-  return g.__finsightDemoSeed;
+/** Remove a few expired demo copies. Best effort: a failure here never blocks the demo. */
+async function cleanupStaleDemos(repo: Repo) {
+  try {
+    const cutoff = new Date(Date.now() - DEMO_TTL_MS).toISOString();
+    for (const id of await repo.listStaleDemoUsers(cutoff, 20)) await repo.deleteUserAndData(id);
+  } catch (error) {
+    console.error("[demo] cleanup failed:", (error as Error).message);
+  }
 }
 
-/** Test helper. */
-export function resetDemoSeed() {
-  g.__finsightDemoSeed = undefined;
+/**
+ * Create a private copy of ABC Enterprises for one visitor: profile, four
+ * quarters of figures, their assessments (53, 49, 45, 42), recommendations and
+ * report history. Each visitor gets their own copy, so changes made while
+ * exploring are consistent across server instances and never shared.
+ * Text comes from templates, never the LLM.
+ */
+export async function createDemoAccount(repo?: Repo): Promise<User> {
+  const r = repo ?? (await getAccountRepo());
+  await cleanupStaleDemos(r);
+  const user = await r.createUser({
+    name: "ABC Enterprises",
+    email: `demo-${crypto.randomUUID()}@demo.finsight.example`,
+    provider: "demo",
+    passwordHash: null,
+    image: null,
+    preferences: DEFAULT_PREFERENCES,
+  });
+  let profile = await r.upsertProfile(user.id, DEMO_PROFILE);
+  for (const h of DEMO_HISTORY) {
+    const { assessedOn, yearsInOperation, ...data } = h;
+    const record = await r.createRecord(profile.id, data);
+    // Years in operation grew over the year; score each quarter with its own age.
+    profile = { ...profile, yearsInOperation };
+    const { assessment } = await runAssessment(r, profile, record, DEFAULT_PREFERENCES, {
+      useLlm: false,
+      createdAt: assessedOn,
+    });
+    await r.createReport({
+      smeId: profile.id,
+      assessmentId: assessment.id,
+      score: assessment.riskScore,
+      category: assessment.category,
+      format: "pdf",
+      sections: ["summary", "factors", "recommendations", "metrics", "trends"],
+      fileUrl: null,
+      generatedAt: assessedOn,
+    });
+  }
+  return user;
 }

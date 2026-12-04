@@ -1,12 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { DEMO_USER_ID, ensureDemoSeeded, resetDemoSeed } from "@/lib/repo";
+import { createDemoAccount, DEMO_TTL_MS } from "@/lib/repo";
 import { recordTrends, demoTrends } from "@/lib/services/trend.service";
 import { DEFAULT_PREFERENCES } from "@/lib/types";
 import { memoryRepo, resetMemoryStore } from "./memory";
 
 beforeEach(() => {
   resetMemoryStore();
-  resetDemoSeed();
 });
 
 const profileInput = {
@@ -20,10 +19,11 @@ const profileInput = {
   annualRevenue: 2_000_000,
 };
 
-describe("demo seed", () => {
+describe("demo accounts", () => {
   it("creates ABC Enterprises with four assessments, newest 42", async () => {
-    await ensureDemoSeeded();
-    const profile = (await memoryRepo.getProfileByUser(DEMO_USER_ID))!;
+    const demo = await createDemoAccount(memoryRepo);
+    expect(demo.provider).toBe("demo");
+    const profile = (await memoryRepo.getProfileByUser(demo.id))!;
     const assessments = await memoryRepo.listAssessments(profile.id);
     expect(assessments.map((a) => a.riskScore)).toEqual([42, 45, 49, 53]);
     expect(assessments[0].summary).toContain("Profitability is strong");
@@ -33,12 +33,25 @@ describe("demo seed", () => {
     expect((await memoryRepo.listReports(profile.id)).map((r) => r.score)).toEqual([42, 45, 49, 53]);
   });
 
-  it("is idempotent", async () => {
-    await ensureDemoSeeded();
-    resetDemoSeed();
-    await ensureDemoSeeded();
-    const profile = (await memoryRepo.getProfileByUser(DEMO_USER_ID))!;
-    expect(await memoryRepo.listAssessments(profile.id)).toHaveLength(4);
+  it("gives each visitor a separate copy", async () => {
+    const a = await createDemoAccount(memoryRepo);
+    const b = await createDemoAccount(memoryRepo);
+    expect(a.id).not.toBe(b.id);
+    const pa = (await memoryRepo.getProfileByUser(a.id))!;
+    const pb = (await memoryRepo.getProfileByUser(b.id))!;
+    const [recA] = await memoryRepo.listRecommendations(pa.id, (await memoryRepo.latestAssessment(pa.id))!.id);
+    await memoryRepo.setRecommendationStatus(pa.id, recA.id, "completed");
+    const recsB = await memoryRepo.listRecommendations(pb.id, (await memoryRepo.latestAssessment(pb.id))!.id);
+    expect(recsB.every((r) => r.status === "open")).toBe(true);
+  });
+
+  it("removes demo copies older than 24 hours when a new one is created", async () => {
+    const old = await createDemoAccount(memoryRepo);
+    const past = new Date(Date.now() - DEMO_TTL_MS - 60_000).toISOString();
+    (globalThis as unknown as { __finsightStore: { users: { id: string; createdAt: string }[] } }).__finsightStore.users.find((u) => u.id === old.id)!.createdAt = past;
+    await createDemoAccount(memoryRepo);
+    expect(await memoryRepo.getUser(old.id)).toBeNull();
+    expect(await memoryRepo.getProfileByUser(old.id)).toBeNull();
   });
 });
 

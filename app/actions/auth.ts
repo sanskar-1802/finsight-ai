@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { registerUser } from "@/lib/services/account.service";
@@ -29,15 +30,30 @@ export async function loginAction(_prev: AuthFormState, form: FormData): Promise
     await signIn("credentials", { ...parsed.data, redirectTo: safeRedirect(form.get("callbackUrl")) });
     return {};
   } catch (error) {
-    if (error instanceof AuthError) return { error: "That email and password do not match an account.", values };
+    if (error instanceof AuthError) {
+      if (isOutage(error)) return { error: OUTAGE, values };
+      return { error: "That email and password do not match an account.", values };
+    }
     throw error; // the redirect on success is thrown as an error and must propagate
   }
+}
+
+const OUTAGE = "We can't reach the database right now. Please try again in a minute.";
+
+function isOutage(error: AuthError): boolean {
+  return (error as AuthError & { code?: string }).code === "service_unavailable";
 }
 
 export async function registerAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
   const input = { name: form.get("name"), email: form.get("email"), password: form.get("password") };
   const values = { name: String(input.name ?? ""), email: String(input.email ?? "") };
-  const result = await registerUser(input);
+  let result: Awaited<ReturnType<typeof registerUser>>;
+  try {
+    result = await registerUser(input);
+  } catch (error) {
+    console.error("[auth] registration failed:", (error as Error).message);
+    return { error: OUTAGE, values };
+  }
   if (!result.ok) return { error: result.fieldErrors ? undefined : result.error, fieldErrors: result.fieldErrors, values };
   await signIn("credentials", {
     email: String(input.email).trim().toLowerCase(),
@@ -48,7 +64,12 @@ export async function registerAction(_prev: AuthFormState, form: FormData): Prom
 }
 
 export async function demoAction() {
-  await signIn("credentials", { demo: "1", redirectTo: "/dashboard" });
+  try {
+    await signIn("credentials", { demo: "1", redirectTo: "/dashboard" });
+  } catch (error) {
+    if (error instanceof AuthError) redirect("/login?error=unavailable");
+    throw error;
+  }
 }
 
 export async function googleAction(form: FormData) {
